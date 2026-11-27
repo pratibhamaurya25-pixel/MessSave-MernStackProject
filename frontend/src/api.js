@@ -1,12 +1,14 @@
+
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'http://localhost:5000/api',
-  timeout: 10000,
+  baseURL: 'https://messsave-mernstackproject.onrender.com/api',
+  timeout: 30000,
 });
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('messSaveToken');
+
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
