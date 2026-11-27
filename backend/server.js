@@ -27,6 +27,10 @@ app.use((error, req, res, next) => {
   });
 });
 
+app.get("/", (req, res) => {
+  res.send("MessSave Backend is running successfully!");
+});
+
 // MongoDB Connection
 mongoose
   .connect(process.env.MONGO_URI)
