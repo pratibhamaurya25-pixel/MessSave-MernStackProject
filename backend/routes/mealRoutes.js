@@ -111,24 +111,33 @@ router.post('/toggle', authMiddleware, async (req, res) => {
   );
 
   let rewardClaim = null;
+  let rewardReversal = null;
   if (status === 'Skipping') {
     rewardClaim = await Attendance.findOneAndUpdate(
       { ...attendanceKey, status: 'Skipping', pointsAwarded: { $ne: true } },
       { $set: { pointsAwarded: true } },
       { returnDocument: 'after' }
     );
+  } else {
+    rewardReversal = await Attendance.findOneAndUpdate(
+      { ...attendanceKey, status: 'Eating', pointsAwarded: true },
+      { $set: { pointsAwarded: false } },
+      { returnDocument: 'after' }
+    );
   }
 
-  const user = rewardClaim
-    ? await User.findByIdAndUpdate(
-        req.user.id,
-        { $inc: { rewardPoints: 10 } },
-        { returnDocument: 'after' }
-      )
-    : await User.findById(req.user.id).select('rewardPoints');
+  const user = await User.findById(req.user.id).select('rewardPoints');
 
   if (!user) {
     return res.status(404).json({ message: 'User account was not found.' });
+  }
+
+  if (rewardClaim) {
+    user.rewardPoints += 10;
+    await user.save();
+  } else if (rewardReversal) {
+    user.rewardPoints = Math.max(0, user.rewardPoints - 10);
+    await user.save();
   }
 
   return res.json({
